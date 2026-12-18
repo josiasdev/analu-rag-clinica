@@ -14,6 +14,8 @@ npm run ingest   # indexa as 2 clínicas fictícias (PDFs + textos + FAQs)
 npm run dev      # sobe a API em http://localhost:3000
 ```
 
+Documentação interativa: `http://localhost:3000/docs` (Swagger UI, em português).
+
 Rodar a avaliação (36 casos):
 
 ```bash

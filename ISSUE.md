@@ -16,9 +16,12 @@ npm run dev      # API em http://localhost:3000
 npm run eval     # avaliação automatizada (36 casos)
 ```
 
+Documentação da API (Swagger UI, em português): http://localhost:3000/docs
+Especificação OpenAPI: http://localhost:3000/openapi.json
+
 ### O que foi feito
 
-API em TypeScript com Hono (@hono/node-server) com endpoints para criar clínica, ingerir material (texto/PDF), listar clínicas e fazer pergunta (POST /clinics/:id/ask).
+API em TypeScript com Hono (@hono/node-server) com endpoints para criar clínica, ingerir material (texto/PDF), listar clínicas e fazer pergunta (POST /clinics/:id/ask). Também inclui documentação interativa em Swagger UI (/docs) e especificação OpenAPI (/openapi.json), em português do Brasil.
 
 Duas clínicas fictícias com conteúdos propositalmente conflitantes para testar isolamento:
 
