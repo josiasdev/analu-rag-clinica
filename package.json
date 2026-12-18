@@ -1,0 +1,30 @@
+{
+  "name": "analu-rag-clinica",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "eval": "tsx src/eval/run-eval.ts",
+    "ingest": "tsx src/ingest/seed.ts"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "dotenv": "^18.0.10",
+    "hono": "^5.0.3",
+    "pdf-parse": "^2.4.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
