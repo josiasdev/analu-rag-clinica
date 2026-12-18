@@ -22,6 +22,8 @@ npm run eval
 
 ## API
 
+- `GET /docs` - documentação interativa (Swagger UI, em português)
+- `GET /openapi.json` - especificação OpenAPI
 - `GET /health` - status
 - `GET /clinics` - lista clínicas indexadas
 - `GET /clinics/:id` - detalhes da clínica (FAQs, materiais, chunks)
