@@ -1,13 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { PDFParse } from "pdf-parse";
+import { extractPdfText } from "../pdf.js";
 import { createClinic, ingestMaterial } from "../rag.js";
 
 async function readPdf(filePath: string): Promise<string> {
   const buf = fs.readFileSync(filePath);
-  const parser = new PDFParse({ data: new Uint8Array(buf) });
-  const parsed = await parser.getText();
-  return parsed.text.replace(/\s+\n/g, "\n").trim();
+  const text = await extractPdfText(buf);
+  return text.replace(/\s+\n/g, "\n").trim();
 }
 
 async function main() {

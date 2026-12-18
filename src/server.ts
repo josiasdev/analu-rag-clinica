@@ -3,8 +3,8 @@ import { Hono } from "hono";
 import { serve } from "@hono/node-server";
 import { z } from "zod";
 import { askClinic, createClinic, ingestMaterial } from "./rag.js";
+import { extractPdfText } from "./pdf.js";
 import { listClinics, loadClinic } from "./store.js";
-import { PDFParse } from "pdf-parse";
 
 const app = new Hono();
 
@@ -44,10 +44,13 @@ app.post("/clinics/:id/materials/pdf", async (c) => {
   const name = String(form.get("name") || (file instanceof File ? file.name : "upload.pdf"));
   if (!(file instanceof File)) return c.json({ error: "file is required" }, 400);
   const buffer = Buffer.from(await file.arrayBuffer());
-  const parser = new PDFParse({ data: new Uint8Array(buffer) });
-  const parsed = await parser.getText();
-  const content = (parsed.text || "").trim();
-  if (!content) return c.json({ error: "Could not extract text from PDF" }, 400);
+  let content: string;
+  try {
+    content = await extractPdfText(buffer);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Falha ao extrair texto do PDF";
+    return c.json({ error: msg }, 400);
+  }
   const clinic = await ingestMaterial(c.req.param("id"), name, "pdf", content);
   return c.json({ ok: true, clinicId: clinic.clinicId, materials: clinic.materials.length, chunks: clinic.chunks.length, extractedChars: content.length }, 201);
 });

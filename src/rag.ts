@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { embedMany, embedOne, cosine } from "./embeddings.js";
+import { generateGroundedAnswer } from "./generate.js";
 import { loadClinic, saveClinic } from "./store.js";
 import type { AskResult, ClinicIndex, FAQ, MaterialChunk, Source } from "./types.js";
 
@@ -167,13 +168,32 @@ async function searchMaterials(clinic: ClinicIndex, question: string): Promise<{
     .slice(0, TOP_K);
 }
 
-function buildMaterialAnswer(question: string, chunks: { chunk: MaterialChunk; score: number }[]): string {
+function buildExtractiveAnswer(chunks: { chunk: MaterialChunk; score: number }[]): string {
   // Grounded extractive answer: only use text from retrieved chunks.
   // We keep it literal/close to source to satisfy "só com o que os trechos dizem".
   const top = chunks.filter((c) => c.score >= MATERIAL_THRESHOLD).slice(0, 2);
   if (top.length === 0) return NOT_FOUND;
   const parts = top.map((c) => c.chunk.content.trim());
   return `Segundo os materiais da clínica: ${parts.join("\n\n")}`;
+}
+
+async function buildMaterialAnswer(question: string, chunks: { chunk: MaterialChunk; score: number }[]): Promise<string> {
+  const top = chunks.filter((c) => c.score >= MATERIAL_THRESHOLD).slice(0, 3);
+  if (top.length === 0) return NOT_FOUND;
+
+  // Optional LLM generation (AI SDK): grounded to retrieved excerpts only.
+  // Falls back to deterministic extractive answer when no LLM is configured.
+  try {
+    const generated = await generateGroundedAnswer({
+      question,
+      excerpts: top.map((c) => ({ materialName: c.chunk.materialName, content: c.chunk.content })),
+    });
+    if (generated?.answer) return generated.answer;
+  } catch {
+    // fallback to extractive answer
+  }
+
+  return buildExtractiveAnswer(chunks);
 }
 
 const NOT_FOUND = "Não encontrei essa informação nos materiais da clínica. Se quiser, posso te colocar em contato com a equipe da clínica.";
@@ -213,5 +233,5 @@ export async function askClinic(clinicId: string, question: string): Promise<Ask
     excerpt: h.chunk.content.slice(0, 220),
   }));
 
-  return { answer: buildMaterialAnswer(question, relevant), sources, reason: "material" };
+  return { answer: await buildMaterialAnswer(question, relevant), sources, reason: "material" };
 }
